@@ -265,6 +265,10 @@ spec:
                         This guarantees unique names as long as the cluster name is used for the local namespace
                         (the default unless configured otherwise).
 
+                        For cluster-scoped objects, which have no namespace, the default value is:
+
+                          "{{ .ClusterName | sha3short }}-{{ .Object.metadata.name | sha3short }}"
+
                         This value is a Go template, see the documentation for the available variables and functions.
 
                         Alternatively (but deprecated), this value can be a simple string using one of the following
@@ -378,7 +382,7 @@ spec:
                       any number of actual Kubernetes objects.
 
                       (in the following rule, group is optional becaue core/v1 is represented by group="")
-                      group is included here because when an identityHash is used, core/v1 cannot possible be targetted
+                      group is included here because when an identityHash is used, core/v1 cannot possibly be targeted
                     properties:
                       cleanup:
                         description: |-
@@ -386,7 +390,26 @@ spec:
                           the destination side (i.e. the original related object will not be touched, regardless of this
                           option). Leaving this disabled, the syncagent will only create copies of the related objects,
                           but never delete them itself.
+
+                          Deprecated: use CleanupPolicy instead. When CleanupPolicy is empty, cleanup:true is treated
+                          as OnPrimaryDeletion and cleanup:false as Orphan.
                         type: boolean
+                      cleanupPolicy:
+                        description: |-
+                          CleanupPolicy controls when the syncagent deletes destination copies of this related
+                          resource. The original object on the origin side is never deleted.
+
+                            - Orphan (default): copies are never deleted by the agent.
+                            - OnPrimaryDeletion: copies are deleted only when the primary object is deleted.
+                            - MatchOrigin: copies are pruned as soon as their origin object no longer exists, and
+                              all copies are deleted when the primary object is deleted.
+
+                          When left empty, the deprecated Cleanup field is used to derive the effective policy.
+                        enum:
+                          - Orphan
+                          - OnPrimaryDeletion
+                          - MatchOrigin
+                        type: string
                       group:
                         description: |-
                           Group is the API group of the related resource. This should be left blank for resources
@@ -397,7 +420,13 @@ spec:
                           Identifier is a unique name for this related resource. The name must be unique within one
                           PublishedResource and is the key by which consumers (end users) can identify and consume the
                           related resource. Common names are "connection-details" or "credentials".
-                          The identifier must be an alphanumeric string.
+
+                          The identifier is used verbatim as a label value on the synced copies of the related resource,
+                          so it must be a valid label value: a lowercase RFC 1123 label consisting of lowercase
+                          alphanumeric characters or '-', starting and ending with an alphanumeric character, and at
+                          most 63 characters long.
+                        maxLength: 63
+                        pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
                         type: string
                       identityHash:
                         description: |-
@@ -779,6 +808,31 @@ spec:
                       resource:
                         description: Resource is the name of the related resource (for example "secrets").
                         type: string
+                      syncStatus:
+                        description: |-
+                          SyncStatus enables synchronization of the status subresource. By default, status is synced
+                          in the same direction as the spec (from Origin to the opposite side). SyncStatusOrigin can
+                          select a different origin for status without changing the direction of spec synchronization.
+                          The agent uses the status subresource endpoint to update the receiving object's status.
+                          Both representations of the related resource must have a status subresource configured.
+
+                          Watch is required unless Origin and the effective SyncStatusOrigin are both kcp.
+                        type: boolean
+                      syncStatusOrigin:
+                        description: |-
+                          SyncStatusOrigin selects the side from which status is synchronized when SyncStatus is true.
+                          When omitted, it defaults to Origin, preserving the existing SyncStatus behavior.
+
+                            - kcp: status is synced from kcp to the service cluster
+                            - service: status is synced from the service cluster to kcp
+
+                          This field requires SyncStatus to be true. Watch must be configured unless both Origin
+                          and SyncStatusOrigin are kcp, so status changes trigger reconciliation and the required
+                          informer caches are populated.
+                        enum:
+                          - service
+                          - kcp
+                        type: string
                       version:
                         description: |-
                           Version is the API version of the related resource. This can be left blank to automatically
@@ -787,9 +841,9 @@ spec:
                       watch:
                         description: |-
                           Watch configures how the agent identifies the owning primary object when a related
-                          resource with origin: kcp changes. When set, the agent sets up a watch on the related
-                          resource type and uses the configured rule to enqueue the correct primary object.
-                          Without this field, changes to origin:kcp related resources do not trigger reconciliation.
+                          resource changes. When configured, the agent watches the origin side and, if status
+                          synchronization is enabled, the side selected by SyncStatusOrigin. Without this field,
+                          changes to related resources do not trigger reconciliation.
                         properties:
                           byOwner:
                             description: |-
@@ -862,6 +916,14 @@ spec:
                         rule: '!has(self.group) || (has(self.resource) && has(self.version))'
                       - message: identity hashes can only be used with GVRs
                         rule: '!has(self.identityHash) || (has(self.group) && has(self.version) && has(self.resource))'
+                      - message: syncStatus must be true when syncStatusOrigin is configured
+                        rule: '!has(self.syncStatusOrigin) || (has(self.syncStatus) && self.syncStatus)'
+                      - message: watch must be configured when status synchronization involves the service side as an origin
+                        rule: '!has(self.syncStatus) || !self.syncStatus || (self.origin == ''kcp'' && (!has(self.syncStatusOrigin) || self.syncStatusOrigin == ''kcp'')) || has(self.watch)'
+                      - message: watch must be configured when cleanupPolicy is MatchOrigin and origin is service
+                        rule: '!(has(self.cleanupPolicy) && self.cleanupPolicy == ''MatchOrigin'' && self.origin == ''service'') || has(self.watch)'
+                      - message: 'cleanup:true conflicts with cleanupPolicy: Orphan'
+                        rule: '!(has(self.cleanup) && self.cleanup && has(self.cleanupPolicy) && self.cleanupPolicy == ''Orphan'')'
                   type: array
                 resource:
                   description: |-
