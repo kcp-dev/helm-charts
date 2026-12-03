@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 
 # Checks the latest GitHub release for kcp, kcp-operator, and api-syncagent,
-# then bumps Chart.yaml appVersion (and chart version patch) for any that changed.
+# then bumps Chart.yaml appVersion for any that changed. The chart version is
+# bumped to match the size of the app change:
+#   - app major or minor change (e.g. 0.33.6 -> 0.34.0): chart minor bump, patch reset
+#   - app patch change          (e.g. 0.33.5 -> 0.33.6): chart patch bump
 # Also regenerates kcp-operator CRDs when its version changes.
 #
 # Requirements: gh, yq, kubectl (for CRD regeneration)
@@ -79,10 +82,16 @@ for chart in "${!CHART_REPOS[@]}"; do
   # Bump appVersion
   yq -i ".appVersion = \"${latest_app_version}\"" "$chart_yaml"
 
-  # Bump chart version patch
+  # Bump chart version: minor for app major/minor changes, patch otherwise
   current_chart_version="$(yq '.version' "$chart_yaml")"
   IFS='.' read -r major minor patch <<< "$current_chart_version"
-  new_chart_version="${major}.${minor}.$((patch + 1))"
+  IFS='.' read -r cur_app_major cur_app_minor _ <<< "${current_app_version#v}"
+  IFS='.' read -r new_app_major new_app_minor _ <<< "${latest_app_version#v}"
+  if [[ "$cur_app_major" != "$new_app_major" || "$cur_app_minor" != "$new_app_minor" ]]; then
+    new_chart_version="${major}.$((minor + 1)).0"
+  else
+    new_chart_version="${major}.${minor}.$((patch + 1))"
+  fi
   yq -i ".version = \"${new_chart_version}\"" "$chart_yaml"
 
   echo "  chart version: ${current_chart_version} → ${new_chart_version}"
