@@ -2,6 +2,27 @@ apiVersion: v1
 entries:
   api-syncagent:
   - apiVersion: v2
+    appVersion: v0.9.0
+    created: "2026-12-03T10:31:30.515953952Z"
+    description: A Kubernetes agent to synchronize APIs and their objects between
+      Kubernetes clusters and kcp.
+    digest: 87a07aef590637700a2d43f75e26e92f7fd6702c31cf1750d3389b490ede2976
+    home: https://www.kcp.io/
+    icon: https://raw.githubusercontent.com/kcp-dev/kcp/main/contrib/logo/blue-green.svg
+    keywords:
+    - kcp
+    - kubernetes
+    - multitenancy
+    - controlplane
+    name: api-syncagent
+    sources:
+    - https://github.com/kcp-dev/helm-charts
+    - https://github.com/kcp-dev/api-syncagent
+    type: application
+    urls:
+    - https://github.com/kcp-dev/helm-charts/releases/download/api-syncagent-0.7.0/api-syncagent-0.7.0.tgz
+    version: 0.7.0
+  - apiVersion: v2
     appVersion: v0.7.0
     created: "2026-07-05T12:13:06.439146767Z"
     description: A Kubernetes agent to synchronize APIs and their objects between
@@ -511,6 +532,27 @@ entries:
     version: 0.0.2
   init-agent:
   - apiVersion: v2
+    appVersion: v0.5.0
+    created: "2026-12-03T10:31:30.685684759Z"
+    description: A Kubernetes agent to initialize newly created workspaces with Kubernetes
+      objects.
+    digest: 1511120a8c2e340c5b3339407ebf245b19b40d4b8ba048baedc7a8303e04b86a
+    home: https://www.kcp.io/
+    icon: https://raw.githubusercontent.com/kcp-dev/kcp/main/contrib/logo/blue-green.svg
+    keywords:
+    - kcp
+    - kubernetes
+    - multitenancy
+    - controlplane
+    name: init-agent
+    sources:
+    - https://github.com/kcp-dev/helm-charts
+    - https://github.com/kcp-dev/init-agent
+    type: application
+    urls:
+    - https://github.com/kcp-dev/helm-charts/releases/download/init-agent-0.4.0/init-agent-0.4.0.tgz
+    version: 0.4.0
+  - apiVersion: v2
     appVersion: v0.4.0
     created: "2026-06-17T08:16:35.229062564Z"
     description: A Kubernetes agent to initialize newly created workspaces with Kubernetes
@@ -616,6 +658,26 @@ entries:
     - https://github.com/kcp-dev/helm-charts/releases/download/init-agent-0.1.0/init-agent-0.1.0.tgz
     version: 0.1.0
   kcp:
+  - apiVersion: v2
+    appVersion: 0.34.0
+    created: "2026-12-03T10:31:30.826366233Z"
+    description: A multi-tenant Kubernetes control plane for workloads on many clusters
+    digest: 6290aab1a1dd1002a003e221d94b250a5f3c5b51f6ac663131234d2fbee4ea10
+    home: https://www.kcp.io/
+    icon: https://raw.githubusercontent.com/kcp-dev/kcp/main/contrib/logo/blue-green.svg
+    keywords:
+    - kcp
+    - kubernetes
+    - multitenancy
+    - controlplane
+    name: kcp
+    sources:
+    - https://github.com/kcp-dev/helm-charts
+    - https://github.com/kcp-dev/kcp
+    type: application
+    urls:
+    - https://github.com/kcp-dev/helm-charts/releases/download/kcp-0.17.0/kcp-0.17.0.tgz
+    version: 0.17.0
   - apiVersion: v2
     appVersion: 0.33.6
     created: "2026-11-04T19:48:29.948680816Z"
@@ -1715,6 +1777,27 @@ entries:
     version: 0.1.1
   kcp-operator:
   - apiVersion: v2
+    appVersion: v0.11.0
+    created: "2026-12-03T10:31:31.02191497Z"
+    description: A Helm chart for kcp-operator, a Kubernetes operator to deploy and
+      manage kcp instances.
+    digest: d01f91ca1510ce7b91e004fd2fdbca080e2f7a65a33fd5918b064467675bf791
+    home: https://kcp.io
+    icon: https://raw.githubusercontent.com/kcp-dev/kcp/main/contrib/logo/blue-green.svg
+    keywords:
+    - kcp
+    - kubernetes
+    - multitenancy
+    - operator
+    name: kcp-operator
+    sources:
+    - https://github.com/kcp-dev/helm-charts
+    - https://github.com/kcp-dev/kcp-operator
+    type: application
+    urls:
+    - https://github.com/kcp-dev/helm-charts/releases/download/kcp-operator-0.8.0/kcp-operator-0.8.0.tgz
+    version: 0.8.0
+  - apiVersion: v2
     appVersion: v0.10.3
     created: "2026-11-04T19:48:30.218815838Z"
     description: A Helm chart for kcp-operator, a Kubernetes operator to deploy and
@@ -2411,4 +2494,4 @@ entries:
     urls:
     - https://github.com/kcp-dev/helm-charts/releases/download/shard-0.0.2/shard-0.0.2.tgz
     version: 0.0.2
-generated: "2026-11-04T19:48:30.219122794Z"
+generated: "2026-12-03T10:31:31.022296059Z"
