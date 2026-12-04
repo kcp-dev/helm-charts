@@ -94,7 +94,12 @@ spec:
           command: ["/kcp-front-proxy"]
           args:
             - --secure-port=8443
+            {{- /* kcp 0.34+ seeds shard discovery from the clusters in this kubeconfig and ignores --root-kubeconfig. */ -}}
+            {{- if include "kcp.shardPeersCompatible" (include "frontproxy.version" .) }}
+            - --shard-peer-kubeconfig=/etc/kcp-front-proxy/kubeconfig/kubeconfig
+            {{- else }}
             - --root-kubeconfig=/etc/kcp-front-proxy/kubeconfig/kubeconfig
+            {{- end }}
             {{- if .Values.kcpFrontProxy.shardsKubeConfigFlag }}
             - --shards-kubeconfig=/etc/kcp-front-proxy/kubeconfig/kubeconfig
             {{- end }}
