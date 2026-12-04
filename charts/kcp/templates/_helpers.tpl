@@ -69,6 +69,23 @@ true
 {{- end -}}
 {{- end -}}
 
+{{- /*
+kcp 0.34+ front-proxy discovers shards through --shard-peer-kubeconfig and
+ignores --root-kubeconfig. Older releases require --root-kubeconfig and do not
+know --shard-peer-kubeconfig. Non-semver tags (e.g. "latest", "main") are
+treated as current.
+*/ -}}
+{{- define "kcp.shardPeersCompatible" -}}
+{{- $version := trimPrefix "v" . -}}
+{{- if regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+" $version -}}
+{{- if semverCompare ">=0.34.0-0" $version -}}
+true
+{{- end -}}
+{{- else -}}
+true
+{{- end -}}
+{{- end -}}
+
 {{- define "etcd.fullname" -}}
 {{- $trimmedName := printf "%s" (include "kcp.fullname" .) | trunc 58 | trimSuffix "-" -}}
 {{- printf "%s-etcd" $trimmedName | trunc 63 | trimSuffix "-" -}}
