@@ -660,6 +660,26 @@ entries:
   kcp:
   - apiVersion: v2
     appVersion: 0.34.0
+    created: "2026-12-04T11:07:51.887715648Z"
+    description: A multi-tenant Kubernetes control plane for workloads on many clusters
+    digest: e8c97bc6d4776fe5c0d746d55dff78912250037a2afd2256c77d157c8ff050b1
+    home: https://www.kcp.io/
+    icon: https://raw.githubusercontent.com/kcp-dev/kcp/main/contrib/logo/blue-green.svg
+    keywords:
+    - kcp
+    - kubernetes
+    - multitenancy
+    - controlplane
+    name: kcp
+    sources:
+    - https://github.com/kcp-dev/helm-charts
+    - https://github.com/kcp-dev/kcp
+    type: application
+    urls:
+    - https://github.com/kcp-dev/helm-charts/releases/download/kcp-0.17.1/kcp-0.17.1.tgz
+    version: 0.17.1
+  - apiVersion: v2
+    appVersion: 0.34.0
     created: "2026-12-03T10:31:30.826366233Z"
     description: A multi-tenant Kubernetes control plane for workloads on many clusters
     digest: 6290aab1a1dd1002a003e221d94b250a5f3c5b51f6ac663131234d2fbee4ea10
@@ -2494,4 +2514,4 @@ entries:
     urls:
     - https://github.com/kcp-dev/helm-charts/releases/download/shard-0.0.2/shard-0.0.2.tgz
     version: 0.0.2
-generated: "2026-12-03T10:31:31.022296059Z"
+generated: "2026-12-04T11:07:51.887990754Z"
