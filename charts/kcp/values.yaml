@@ -90,6 +90,9 @@ kcp:
   image: ghcr.io/kcp-dev/kcp
   # Set this to override the image tag used for kcp (determined by chart appVersion by default).
   tag: ""
+  # Set this to the kcp version of the image (e.g. "0.33.1") if the tag is not a semantic version.
+  # If set, this always takes precedence over the tag.
+  compatibilityVersion: ""
   pullPolicy: IfNotPresent
   v: "3"
 
@@ -245,6 +248,9 @@ kcpFrontProxy:
   image: ghcr.io/kcp-dev/kcp
   # Set this to override the image tag used for kcp-front-proxy (determined by chart appVersion by default).
   tag: ""
+  # Set this to the kcp-front-proxy version of the image (e.g. "0.33.1") if the tag is not a semantic version.
+  # If set, this always takes precedence over the tag.
+  compatibilityVersion: ""
   pullPolicy: IfNotPresent
   v: "4"
 
