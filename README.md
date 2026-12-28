@@ -10,16 +10,7 @@ The following charts are currently available from this repository:
 - [api-syncagent](./charts/api-syncagent/)
 - [kcp-operator](./charts/kcp-operator/)
 
-> [!CAUTION]
-> The charts below are work-in-progress and currently not ready for production use.
-
-In addition, to support multi-shard kcp setups, we support a collection of charts
-that are meant to be used together:
-
-- [certificates](./charts/certificates/)
-- [shard](./charts/shard/)
-- [proxy](./charts/proxy/)
-- [cache](./charts/cache/)
+For multi-shard kcp setups, use the [kcp-operator](./charts/kcp-operator/) chart.
 
 ## Usage
 
