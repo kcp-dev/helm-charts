@@ -95,7 +95,7 @@ spec:
           args:
             - --secure-port=8443
             {{- /* kcp 0.34+ seeds shard discovery from the clusters in this kubeconfig and ignores --root-kubeconfig. */ -}}
-            {{- if include "kcp.shardPeersCompatible" (include "frontproxy.version" .) }}
+            {{- if include "kcp.shardPeersCompatible" (include "frontproxy.compatibilityVersion" .) }}
             - --shard-peer-kubeconfig=/etc/kcp-front-proxy/kubeconfig/kubeconfig
             {{- else }}
             - --root-kubeconfig=/etc/kcp-front-proxy/kubeconfig/kubeconfig
@@ -106,7 +106,7 @@ spec:
             - --tls-private-key-file=/etc/kcp-front-proxy/tls/tls.key
             - --tls-cert-file=/etc/kcp-front-proxy/tls/tls.crt
             - --client-ca-file=/etc/kcp-front-proxy/client-ca/tls.crt
-            {{- if include "kcp.mountsProxyCompatible" (include "frontproxy.version" .) }}
+            {{- if include "kcp.mountsProxyCompatible" (include "frontproxy.compatibilityVersion" .) }}
             - --requestheader-client-ca-file=/etc/kcp/tls/requestheader-client-ca/tls.crt
             - --requestheader-allowed-names=kcp-mounts-proxy
             - --requestheader-username-headers=X-Remote-User
@@ -171,7 +171,7 @@ spec:
               mountPath: /etc/kcp-front-proxy/tls
             - name: kcp-front-proxy-client-ca
               mountPath: /etc/kcp-front-proxy/client-ca
-            {{- if include "kcp.mountsProxyCompatible" (include "frontproxy.version" .) }}
+            {{- if include "kcp.mountsProxyCompatible" (include "frontproxy.compatibilityVersion" .) }}
             - name: kcp-requestheader-client-ca
               mountPath: /etc/kcp/tls/requestheader-client-ca
             {{- end }}
@@ -214,7 +214,7 @@ spec:
         - name: kcp-front-proxy-client-ca
           secret:
             secretName: {{ include "frontproxy.fullname" . }}-client-ca
-        {{- if include "kcp.mountsProxyCompatible" (include "frontproxy.version" .) }}
+        {{- if include "kcp.mountsProxyCompatible" (include "frontproxy.compatibilityVersion" .) }}
         - name: kcp-requestheader-client-ca
           secret:
             secretName: {{ include "kcp.fullname" . }}-requestheader-client-ca

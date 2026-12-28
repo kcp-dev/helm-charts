@@ -117,6 +117,23 @@ export KCP_PORT=443
 > [!CAUTION]
 > This options is in the Helm chart for historical reasons, but it is not actively maintained and might be broken. Use at your own risk and consider using one of the alternatives above.
 
+### Custom Image Tags
+
+The chart makes decisions based on the deployed kcp versions.
+When a sha or a custom image must be used the `compatibilityVersion` can
+be set to set which versions the decisions and checks are made against:
+
+```yaml
+kcp:
+  tag: abc1234
+  compatibilityVersion: "0.33.1"
+kcpFrontProxy:
+  tag: abc1234
+  compatibilityVersion: "0.33.1"
+```
+
+Note that `compatibilityVersion` always wins when it is set, so it must
+be updated whenever the sha or custom image is updated to a new version.
 
 ### Monitoring
 

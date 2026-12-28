@@ -58,6 +58,43 @@ v{{- .Chart.AppVersion -}}
 {{- end -}}
 {{- end -}}
 
+{{- /*
+Fails the render unless the compatibility version is a full semantic version.
+key: values key named in the error message
+value: configured compatibility version
+*/ -}}
+{{- define "kcp.validateCompatibilityVersion" -}}
+{{- if not (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$" (trimPrefix "v" (toString .value))) -}}
+{{- fail (printf "%s must be a semantic version, e.g. 0.33.1, got %q" .key (toString .value)) -}}
+{{- end -}}
+{{- end -}}
+
+{{- /*
+kcp version used for version checks.
+Defaults to the image tag. The compatibility version always takes precedence if set.
+*/ -}}
+{{- define "kcp.compatibilityVersion" -}}
+{{- if .Values.kcp.compatibilityVersion -}}
+{{- include "kcp.validateCompatibilityVersion" (dict "key" "kcp.compatibilityVersion" "value" .Values.kcp.compatibilityVersion) -}}
+{{- .Values.kcp.compatibilityVersion -}}
+{{- else -}}
+{{- include "kcp.version" . -}}
+{{- end -}}
+{{- end -}}
+
+{{- /*
+kcp-front-proxy version used for version checks.
+Defaults to the image tag. The compatibility version always takes precedence if set.
+*/ -}}
+{{- define "frontproxy.compatibilityVersion" -}}
+{{- if .Values.kcpFrontProxy.compatibilityVersion -}}
+{{- include "kcp.validateCompatibilityVersion" (dict "key" "kcpFrontProxy.compatibilityVersion" "value" .Values.kcpFrontProxy.compatibilityVersion) -}}
+{{- .Values.kcpFrontProxy.compatibilityVersion -}}
+{{- else -}}
+{{- include "frontproxy.version" . -}}
+{{- end -}}
+{{- end -}}
+
 {{- define "kcp.mountsProxyCompatible" -}}
 {{- $version := trimPrefix "v" . -}}
 {{- if regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+" $version -}}
@@ -73,7 +110,7 @@ true
 kcp 0.34+ front-proxy discovers shards through --shard-peer-kubeconfig and
 ignores --root-kubeconfig. Older releases require --root-kubeconfig and do not
 know --shard-peer-kubeconfig. Non-semver tags (e.g. "latest", "main") are
-treated as current.
+treated as current unless a compatibility version is set.
 */ -}}
 {{- define "kcp.shardPeersCompatible" -}}
 {{- $version := trimPrefix "v" . -}}
