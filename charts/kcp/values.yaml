@@ -454,6 +454,56 @@ audit:
     maxBackup: "1"
     dir: /var/audit
 
+# NetworkPolicies for the etcd, kcp server and front-proxy pods. Disabled by default.
+# When enabled, each of the three gets one policy that denies everything in both directions except
+# the traffic between the components of this chart (always allowed), DNS, and the rules listed
+# here. Every list takes plain NetworkPolicy rules (ingress: from/ports, egress: to/ports).
+# The cluster's network plugin has to enforce NetworkPolicies, otherwise they have no effect.
+networkPolicy:
+  enabled: false
+
+  # Egress rules for DNS, added to all three policies. Set to [] if DNS is covered elsewhere,
+  # or name the DNS pods if port 53 to any destination is too broad.
+  dns:
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+
+  etcd:
+    # Besides the kcp server (2379) and the etcd peers (2380). E.g. a metrics scraper on 8080.
+    ingress: []
+    # Besides the etcd peers (2380).
+    egress: []
+
+  kcp:
+    # Besides the front-proxy and the server itself (6443). Add every client that connects to
+    # the kcp Service directly instead of through the front-proxy, and metrics scrapers.
+    ingress: []
+    # Besides etcd (2379) and the server itself (6443). The default allows HTTPS to any
+    # destination: an OIDC issuer, admission webhooks, the external hostname. Narrow it to the
+    # destinations of your installation; with etcd.enabled=false add the external etcd here.
+    egress:
+      - ports:
+          - port: 443
+            protocol: TCP
+
+  kcpFrontProxy:
+    # Who may reach the front-proxy (8443). The default is any source, as the front-proxy is
+    # the public entry of kcp; narrow it to the ingress controller or load balancer.
+    ingress:
+      - ports:
+          - port: 8443
+            protocol: TCP
+    # Besides the kcp server (6443). The default allows HTTPS to any destination for an OIDC
+    # issuer; set to [] if there is none. Custom virtual workspaces
+    # (kcpFrontProxy.additionalPathMappings) need their backends listed here.
+    egress:
+      - ports:
+          - port: 443
+            protocol: TCP
+
 certificates:
   privateKeys:
     algorithm: RSA
