@@ -169,6 +169,61 @@ serviceMonitorSelector:
     app.kubernetes.io/name: kcp
 ```
 
+### Network Policies
+
+The chart can create one NetworkPolicy for each of etcd, the kcp server and the front-proxy. They are
+disabled by default; enable them with:
+
+```yaml
+networkPolicy:
+  enabled: true
+```
+
+Each policy denies all ingress and egress of its pods except the traffic between the components of
+this chart (front-proxy to server, server to etcd, etcd peers, the server to itself), DNS, and the
+rules you list. With the defaults the front-proxy accepts connections from any source on 8443 and
+the server and front-proxy may open HTTPS connections to any destination. Everything else has to be
+allowed explicitly, with plain NetworkPolicy rules:
+
+| Value | Add here |
+|---|---|
+| `networkPolicy.dns` | egress rules for DNS, shared by all three policies |
+| `networkPolicy.kcpFrontProxy.ingress` | who may reach the front-proxy (replaces the default "any source") |
+| `networkPolicy.kcpFrontProxy.egress` | an OIDC issuer, backends of custom virtual workspaces |
+| `networkPolicy.kcp.ingress` | clients that use the kcp Service directly, metrics scrapers |
+| `networkPolicy.kcp.egress` | an OIDC issuer, admission webhooks, an external etcd |
+| `networkPolicy.etcd.ingress` / `.egress` | metrics scrapers, backup tooling |
+
+For example, to accept only an ingress controller and to keep the server off the cluster network
+except for its own components:
+
+```yaml
+networkPolicy:
+  enabled: true
+  kcpFrontProxy:
+    ingress:
+      - from:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: ingress-nginx
+        ports:
+          - port: 8443
+            protocol: TCP
+  kcp:
+    egress:
+      - to:
+          - ipBlock:
+              cidr: 0.0.0.0/0
+              except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+        ports:
+          - port: 443
+            protocol: TCP
+```
+
+The policies only take effect if the cluster's network plugin enforces NetworkPolicies. Some
+plugins apply an `except` range to every rule for the same CIDR; name in-cluster peers such as the
+DNS pods with a `podSelector` in that case.
+
 ## PKI
 
 The chart will create a full PKI system, with root CA, intermediate CAs and more. The diagram below

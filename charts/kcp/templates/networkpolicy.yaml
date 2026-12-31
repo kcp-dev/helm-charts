@@ -1,0 +1,133 @@
+{{- /*
+One NetworkPolicy per component (etcd, kcp server, front-proxy), each denying everything in both
+directions except:
+- the traffic between the components of this chart, which is always allowed,
+- DNS (networkPolicy.dns),
+- the rules under networkPolicy.<component>.ingress and .egress.
+*/ -}}
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+{{- $selector := include "common.labels.selector" . | fromYaml }}
+{{- $etcd := dict "podSelector" (dict "matchLabels" (merge (dict "app.kubernetes.io/component" "etcd") $selector)) }}
+{{- $server := dict "podSelector" (dict "matchLabels" (merge (dict "app.kubernetes.io/component" "server") $selector)) }}
+{{- $frontProxy := dict "podSelector" (dict "matchLabels" (merge (dict "app.kubernetes.io/component" "front-proxy") $selector)) }}
+{{- if .Values.etcd.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "etcd.fullname" . }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+    app.kubernetes.io/component: "etcd"
+spec:
+  podSelector:
+    {{- toYaml $etcd.podSelector | nindent 4 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # clients: the kcp server
+    - from:
+        {{- toYaml (list $server) | nindent 8 }}
+      ports:
+        - port: 2379
+          protocol: TCP
+    # peers
+    - from:
+        {{- toYaml (list $etcd) | nindent 8 }}
+      ports:
+        - port: 2380
+          protocol: TCP
+    {{- with $np.etcd.ingress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  egress:
+    # peers
+    - to:
+        {{- toYaml (list $etcd) | nindent 8 }}
+      ports:
+        - port: 2380
+          protocol: TCP
+    {{- with $np.dns }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- with $np.etcd.egress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+---
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kcp.fullname" . }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+    app.kubernetes.io/component: "server"
+spec:
+  podSelector:
+    {{- toYaml $server.podSelector | nindent 4 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # the front-proxy, and the server itself (it calls its own Service)
+    - from:
+        {{- toYaml (list $frontProxy $server) | nindent 8 }}
+      ports:
+        - port: 6443
+          protocol: TCP
+    {{- with $np.kcp.ingress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  egress:
+    - to:
+        {{- toYaml (list $server) | nindent 8 }}
+      ports:
+        - port: 6443
+          protocol: TCP
+    {{- if .Values.etcd.enabled }}
+    - to:
+        {{- toYaml (list $etcd) | nindent 8 }}
+      ports:
+        - port: 2379
+          protocol: TCP
+    {{- end }}
+    {{- with $np.dns }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- with $np.kcp.egress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "frontproxy.fullname" . }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+    app.kubernetes.io/component: "front-proxy"
+spec:
+  podSelector:
+    {{- toYaml $frontProxy.podSelector | nindent 4 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  {{- if $np.kcpFrontProxy.ingress }}
+  ingress:
+    {{- toYaml $np.kcpFrontProxy.ingress | nindent 4 }}
+  {{- else }}
+  ingress: []
+  {{- end }}
+  egress:
+    - to:
+        {{- toYaml (list $server) | nindent 8 }}
+      ports:
+        - port: 6443
+          protocol: TCP
+    {{- with $np.dns }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- with $np.kcpFrontProxy.egress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
